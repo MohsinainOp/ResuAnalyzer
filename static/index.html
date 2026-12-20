@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Talk to Syed's AI</title>
+<meta name="description" content="Voice AI assistant for Syed Mohsinain Ali, Agentic AI and Full-Stack SaaS Engineer. Ask about his LangGraph, MCP, RAG and FastAPI experience.">
+<style>
+  :root{
+    --bg:#f6f7fb; --card:#ffffff; --ink:#14192b; --muted:#667085; --line:#e4e7ee;
+    --brand:#3b5bdb; --brand-ink:#ffffff; --me:#3b5bdb; --bot:#eef1fb; --ok:#12805c; --warn:#b54708; --danger:#c0392b;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#0d1020; --card:#151a30; --ink:#eef0f8; --muted:#98a2b8; --line:#262d4a; --brand:#7c93ff; --brand-ink:#0d1020;
+           --me:#4a63e0; --bot:#1d2442; --ok:#4cc79a; --warn:#f0a35e; --danger:#ff8a7a; }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100dvh;display:flex;justify-content:center}
+  .app{width:100%;max-width:760px;display:flex;flex-direction:column;height:100dvh;padding:0 16px}
+  header{display:flex;align-items:center;gap:12px;padding:18px 0 12px}
+  .avatar{width:44px;height:44px;border-radius:50%;background:var(--brand);color:var(--brand-ink);display:grid;place-items:center;font-weight:700;letter-spacing:.5px}
+  h1{font-size:18px;margin:0;line-height:1.2}
+  header p{margin:0;color:var(--muted);font-size:13px}
+  .spacer{flex:1}
+  .pill{font-size:12px;padding:3px 10px;border-radius:99px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+  .icon-btn{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:7px 10px;cursor:pointer;font-size:14px}
+  .icon-btn[aria-pressed="false"]{opacity:.55}
+  main{flex:1;overflow-y:auto;padding:8px 0 16px;scroll-behavior:smooth}
+  .row{display:flex;margin:10px 0}
+  .row.me{justify-content:flex-end}
+  .bubble{max-width:85%;padding:10px 14px;border-radius:16px;white-space:pre-wrap;word-wrap:break-word}
+  .me .bubble{background:var(--me);color:#fff;border-bottom-right-radius:4px}
+  .bot .bubble{background:var(--bot);border-bottom-left-radius:4px}
+  .status{color:var(--muted);font-size:13px;font-style:italic}
+  .sources{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+  .chip{font-size:12px;padding:2px 9px;border-radius:99px;border:1px solid var(--line);color:var(--muted);background:var(--card)}
+  .suggest{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 4px}
+  .suggest button{font:inherit;font-size:14px;padding:8px 12px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+  .suggest button:hover{border-color:var(--brand)}
+  .approval{border:1px solid var(--warn);background:var(--card);border-radius:14px;padding:14px;margin:10px 0;max-width:92%}
+  .approval h3{margin:0 0 6px;font-size:14px;color:var(--warn)}
+  .approval dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:0 0 12px;font-size:14px}
+  .approval dt{color:var(--muted)} .approval dd{margin:0;word-break:break-word}
+  .actions{display:flex;gap:8px}
+  .btn{font:inherit;font-weight:600;border-radius:10px;padding:9px 16px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+  .btn.primary{background:var(--ok);border-color:var(--ok);color:#fff}
+  footer{padding:10px 0 18px}
+  form{display:flex;gap:8px;align-items:center}
+  input[type=text]{flex:1;font:inherit;padding:13px 16px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--ink);outline:none}
+  input[type=text]:focus{border-color:var(--brand)}
+  .mic{width:50px;height:50px;border-radius:50%;border:0;background:var(--brand);color:var(--brand-ink);font-size:20px;cursor:pointer;position:relative;flex:none}
+  .mic.on{background:var(--danger);color:#fff}
+  .mic.on::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:2px solid var(--danger);animation:pulse 1.2s infinite}
+  @keyframes pulse{0%{transform:scale(.9);opacity:.9}100%{transform:scale(1.35);opacity:0}}
+  .send{height:50px;padding:0 20px;border-radius:99px;border:0;background:var(--ink);color:var(--bg);font:inherit;font-weight:600;cursor:pointer}
+  button:disabled{opacity:.5;cursor:not-allowed}
+  .hint{color:var(--muted);font-size:12px;text-align:center;margin-top:8px}
+  .sr{position:absolute;left:-9999px}
+  @media (prefers-reduced-motion: reduce){ .mic.on::after{animation:none} main{scroll-behavior:auto} }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="avatar" aria-hidden="true">SM</div>
+    <div>
+      <h1>Talk to Syed's AI</h1>
+      <p>Agentic AI &amp; Full-Stack SaaS Engineer · Lahore, remote ready</p>
+    </div>
+    <div class="spacer"></div>
+    <span class="pill" id="mode" title="Backend mode">…</span>
+    <button class="icon-btn" id="speak" aria-pressed="true" title="Read answers aloud">🔊</button>
+  </header>
+
+  <main id="log" aria-live="polite"></main>
+
+  <footer>
+    <form id="form" autocomplete="off">
+      <button type="button" class="mic" id="mic" aria-label="Speak your question" title="Click and speak">🎙️</button>
+      <label class="sr" for="text">Type a question</label>
+      <input type="text" id="text" placeholder="Ask about his skills, projects or availability…" maxlength="1000">
+      <button class="send" id="send" type="submit">Send</button>
+    </form>
+    <div class="hint" id="hint">Powered by LangGraph · Qdrant RAG · FastAPI streaming · human approval before any message is sent</div>
+  </footer>
+</div>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const log = $("#log"), input = $("#text"), sendBtn = $("#send"), micBtn = $("#mic");
+let threadId = null, busy = false, speakOn = true, recog = null, listening = false;
+
+const SUGGESTIONS = [
+  "Give me a 30-second summary of Syed",
+  "What agentic AI projects has he built?",
+  "Which vector databases does he know?",
+  "Is he open to remote work?",
+  "I want to hire Syed",
+];
+
+function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; }
+function scroll() { log.scrollTop = log.scrollHeight; }
+function addRow(who, text) {
+  const row = el("div", "row " + who), b = el("div", "bubble", text);
+  row.appendChild(b); log.appendChild(row); scroll(); return b;
+}
+
+/* ---------- text to speech ---------- */
+function speak(text) {
+  if (!speakOn || !("speechSynthesis" in window) || !text) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text.replace(/[#*_`]/g, ""));
+  u.rate = 1.03; speechSynthesis.speak(u);
+}
+$("#speak").addEventListener("click", (e) => {
+  speakOn = !speakOn; e.currentTarget.setAttribute("aria-pressed", speakOn);
+  if (!speakOn && "speechSynthesis" in window) speechSynthesis.cancel();
+});
+
+/* ---------- speech to text ---------- */
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+if (!SR) {
+  micBtn.disabled = true; micBtn.title = "Voice input needs Chrome, Edge or Safari";
+  $("#hint").textContent = "Voice input isn't supported in this browser. Typing works everywhere (Chrome or Edge recommended for voice).";
+} else {
+  recog = new SR(); recog.lang = "en-US"; recog.interimResults = true; recog.continuous = false;
+  recog.onresult = (ev) => {
+    let t = ""; for (const r of ev.results) t += r[0].transcript;
+    input.value = t;
+    if (ev.results[ev.results.length - 1].isFinal) { stopListening(); ask(t); }
+  };
+  recog.onend = stopListening;
+  recog.onerror = () => stopListening();
+}
+function startListening() {
+  if (!recog || busy) return;
+  if ("speechSynthesis" in window) speechSynthesis.cancel();
+  input.value = ""; listening = true; micBtn.classList.add("on");
+  try { recog.start(); } catch (_) {}
+}
+function stopListening() { listening = false; micBtn.classList.remove("on"); try { recog && recog.stop(); } catch (_) {} }
+micBtn.addEventListener("click", () => (listening ? stopListening() : startListening()));
+
+/* ---------- SSE over fetch ---------- */
+async function stream(url, body, onEvent) {
+  const res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  if (!res.ok) {
+    let msg = "Request failed (" + res.status + ")";
+    try { const j = await res.json(); if (j.detail) msg = j.detail; } catch (_) {}
+    onEvent("error", { message: msg }); onEvent("done", {}); return;
+  }
+  const reader = res.body.getReader(), dec = new TextDecoder(); let buf = "";
+  for (;;) {
+    const { value, done } = await reader.read(); if (done) break;
+    buf += dec.decode(value, { stream: true });
+    let i; while ((i = buf.indexOf("\n\n")) >= 0) {
+      const block = buf.slice(0, i); buf = buf.slice(i + 2);
+      const ev = (block.match(/^event: (.*)$/m) || [])[1], data = (block.match(/^data: (.*)$/m) || [])[1];
+      if (ev && data) onEvent(ev, JSON.parse(data));
+    }
+  }
+}
+
+function handler() {
+  let bubble = null, text = "", statusEl = null;
+  const ensure = () => bubble || (bubble = addRow("bot", ""));
+  return (ev, d) => {
+    if (ev === "meta") threadId = d.thread_id;
+    else if (ev === "status") { ensure(); statusEl = statusEl || el("div", "status"); statusEl.textContent = d.text; bubble.replaceChildren(statusEl); }
+    else if (ev === "token") { ensure(); if (statusEl && !text) bubble.replaceChildren(); text += d.text; bubble.textContent = text; scroll(); }
+    else if (ev === "sources") {
+      if (d.sources && d.sources.length) {
+        const wrap = el("div", "sources"); d.sources.forEach((s) => wrap.appendChild(el("span", "chip", "📄 " + s.title)));
+        ensure().appendChild(wrap);
+      }
+    }
+    else if (ev === "approval_required") renderApproval(d.draft);
+    else if (ev === "error") { ensure(); bubble.textContent = d.message; }
+    else if (ev === "done") { setBusy(false); speak(text); }
+  };
+}
+
+function setBusy(v) { busy = v; sendBtn.disabled = v; input.disabled = v; if (!v) input.focus(); }
+
+async function ask(message) {
+  message = (message || "").trim(); if (!message || busy) return;
+  document.querySelectorAll(".suggest").forEach((s) => s.remove());
+  addRow("me", message); input.value = ""; setBusy(true);
+  try { await stream("/api/chat", { message, thread_id: threadId }, handler()); }
+  catch (e) { addRow("bot", "Network error. Please try again."); setBusy(false); }
+}
+
+function renderApproval(draft) {
+  document.querySelectorAll(".approval").forEach((a) => a.remove());
+  const card = el("div", "approval"); card.appendChild(el("h3", "", "Review before sending (nothing is sent until you approve)"));
+  const dl = el("dl");
+  [["To", draft.to], ["Your name", draft.name], ["Your email", draft.email], ["Company", draft.company], ["Message", draft.message]]
+    .forEach(([k, v]) => { dl.appendChild(el("dt", "", k)); dl.appendChild(el("dd", "", v || "")); });
+  card.appendChild(dl);
+  const actions = el("div", "actions"), ok = el("button", "btn primary", "Approve and send"), no = el("button", "btn", "Cancel");
+  const decide = async (approved) => {
+    ok.disabled = no.disabled = true; card.remove(); setBusy(true);
+    try { await stream("/api/approve", { thread_id: threadId, approved }, handler()); }
+    catch (e) { addRow("bot", "Network error. Please try again."); setBusy(false); }
+  };
+  ok.onclick = () => decide(true); no.onclick = () => decide(false);
+  actions.append(ok, no); card.appendChild(actions); log.appendChild(card); scroll();
+}
+
+$("#form").addEventListener("submit", (e) => { e.preventDefault(); ask(input.value); });
+
+/* ---------- boot ---------- */
+(async () => {
+  try {
+    const h = await (await fetch("/api/health")).json();
+    $("#mode").textContent = h.llm === "online" ? "LLM: online" : "Offline mode (no API key)";
+  } catch (_) { $("#mode").textContent = "backend unreachable"; }
+  addRow("bot", "Hi! I'm Syed's AI assistant. Ask me anything about his experience, or tap the mic and just talk.");
+  const s = el("div", "suggest");
+  SUGGESTIONS.forEach((q) => { const b = el("button", "", q); b.type = "button"; b.onclick = () => ask(q); s.appendChild(b); });
+  log.appendChild(s);
+})();
+</script>
+</body>
+</html>
